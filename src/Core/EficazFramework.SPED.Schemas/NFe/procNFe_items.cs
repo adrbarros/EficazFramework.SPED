@@ -2218,21 +2218,10 @@ public partial class DetalhamentoICMS_Tributacao : INotifyPropertyChanged
 
     public bool ShouldSerializepRedBC() => pRedBC.HasValue == true & (CST == CST_ICMS.CST_20 | CST == CST_ICMS.CST_51 | CST == CST_ICMS.CST_70 | CST == CST_ICMS.CST_90 | CSOSN == CSOSN_ICMS.CST900);
 
-    public DetalhamentoICMS_CST40_MotivoDesoneracao motDesICMS
-    {
-        get => motDesICMSField;
-        set
-        {
-            if (motDesICMSField.Equals(value) != true)
-            {
-                motDesICMSField = value;
-                OnPropertyChanged(nameof(motDesICMS));
-            }
-        }
-    }
+    // ICMS40 (CST 40, 41 e 50): o leiaute traz vICMSDeson e motDesICMS juntos e nessa ordem (sequência opcional). Sem valor
+    // desonerado, nenhum dos dois é gravado; o vICMSDeson vai com 2 decimais pela propriedade string, declarada antes do motivo.
 
-    public bool ShouldSerializemotDesICMS() => CST == CST_ICMS.CST_40 | CST == CST_ICMS.CST_41 | CST == CST_ICMS.CST_50;
-
+    [XmlIgnore()]
     public double? vICMSDeson
     {
         get => pvICMSDeson;
@@ -2247,6 +2236,46 @@ public partial class DetalhamentoICMS_Tributacao : INotifyPropertyChanged
     }
 
     public bool ShouldSerializevICMSDeson() => pvICMSDeson.HasValue & (CST == CST_ICMS.CST_40 | CST == CST_ICMS.CST_41 | CST == CST_ICMS.CST_50);
+
+    /// <summary>
+    /// Campo em formato string para escrita do XML no padrão exigido pela NF-e (2 decimais, ponto).
+    /// Utilize o campo 'vICMSDeson' (Double?) para trabalho. Ambos estarão automaticamente em sincronia.
+    /// </summary>
+    [XmlElement("vICMSDeson")]
+    public string vICMSDeson_XML
+    {
+        get => pvICMSDeson.HasValue ? pvICMSDeson.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : null;
+        set
+        {
+            double? valor = value is not null
+                && double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double lido)
+                ? lido
+                : null;
+            if (pvICMSDeson.Equals(valor) != true)
+            {
+                pvICMSDeson = valor;
+                OnPropertyChanged(nameof(vICMSDeson));
+            }
+        }
+    }
+
+    public bool ShouldSerializevICMSDeson_XML() => ShouldSerializevICMSDeson();
+
+    public DetalhamentoICMS_CST40_MotivoDesoneracao motDesICMS
+    {
+        get => motDesICMSField;
+        set
+        {
+            if (motDesICMSField.Equals(value) != true)
+            {
+                motDesICMSField = value;
+                OnPropertyChanged(nameof(motDesICMS));
+            }
+        }
+    }
+
+    /// <summary>O motivo só acompanha o valor desonerado (o grupo é opcional e os dois vão juntos).</summary>
+    public bool ShouldSerializemotDesICMS() => ShouldSerializevICMSDeson();
 
     public double? pCredSN
     {
@@ -2773,6 +2802,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeBaseCalculoUFDestino() => BaseCalculoUFDestino.HasValue;
+
     [XmlElement("pFCPUFDest")]
     public double? PercentualICMS_FCP
     {
@@ -2786,6 +2817,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializePercentualICMS_FCP() => PercentualICMS_FCP.HasValue;
 
     [XmlElement("pICMSUFDest")]
     public double? PercentualICMS_UFDestino
@@ -2801,6 +2834,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializePercentualICMS_UFDestino() => PercentualICMS_UFDestino.HasValue;
+
     [XmlElement("pICMSInter")]
     public double? PercentualICMS_Interno
     {
@@ -2814,6 +2849,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializePercentualICMS_Interno() => PercentualICMS_Interno.HasValue;
 
     [XmlElement("pICMSInterPart")]
     public double? PercentualICMS_InternoPartilha
@@ -2829,6 +2866,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializePercentualICMS_InternoPartilha() => PercentualICMS_InternoPartilha.HasValue;
+
     [XmlElement("vFCPUFDest")]
     public double? ValorICMS_FCP
     {
@@ -2842,6 +2881,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializeValorICMS_FCP() => ValorICMS_FCP.HasValue;
 
     [XmlElement("vICMSUFDest")]
     public double? ValorICMS_UFDestinataria
@@ -2857,6 +2898,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeValorICMS_UFDestinataria() => ValorICMS_UFDestinataria.HasValue;
+
     [XmlElement("vICMSUFRemet")]
     public double? ValorICMS_UFRemetente
     {
@@ -2870,6 +2913,8 @@ public partial class DetalhamentoICMS_UF_Destinataria : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializeValorICMS_UFRemetente() => ValorICMS_UFRemetente.HasValue;
 
     public event PropertyChangedEventHandler PropertyChanged;
 
@@ -3664,6 +3709,8 @@ public partial class DetalhamentoPISST : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeAliquota() => Aliquota.HasValue;
+
     [XmlElement("qBCProd")]
     public double? QuantidadeVendida
     {
@@ -3677,6 +3724,8 @@ public partial class DetalhamentoPISST : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializeQuantidadeVendida() => QuantidadeVendida.HasValue;
 
     /// <summary>
     /// Alíquota do PIS, em moeda (R$).
@@ -3698,6 +3747,8 @@ public partial class DetalhamentoPISST : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeAliquotaMoeda() => AliquotaMoeda.HasValue;
+
     [XmlElement("vBC")]
     public double? BaseDeCalculo
     {
@@ -3712,6 +3763,8 @@ public partial class DetalhamentoPISST : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeBaseDeCalculo() => BaseDeCalculo.HasValue;
+
     [XmlElement("vPIS")]
     public double? ValorPISST
     {
@@ -3725,6 +3778,8 @@ public partial class DetalhamentoPISST : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializeValorPISST() => ValorPISST.HasValue;
 
     /* TODO ERROR: Skipped EndRegionDirectiveTrivia */
     /* TODO ERROR: Skipped RegionDirectiveTrivia */
@@ -3993,6 +4048,8 @@ public partial class DetalhamentoCOFINSST : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeAliquota() => Aliquota.HasValue;
+
     [XmlElement("qBCProd")]
     public double? QuantidadeVendida
     {
@@ -4006,6 +4063,8 @@ public partial class DetalhamentoCOFINSST : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializeQuantidadeVendida() => QuantidadeVendida.HasValue;
 
     /// <summary>
     /// Alíquota do COFINS, em moeda (R$).
@@ -4027,6 +4086,8 @@ public partial class DetalhamentoCOFINSST : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeAliquotaMoeda() => AliquotaMoeda.HasValue;
+
     [XmlElement("vBC")]
     public double? BaseDeCalculo
     {
@@ -4041,6 +4102,8 @@ public partial class DetalhamentoCOFINSST : INotifyPropertyChanged
         }
     }
 
+    public bool ShouldSerializeBaseDeCalculo() => BaseDeCalculo.HasValue;
+
     [XmlElement("vCOFINS")]
     public double? ValorCOFINS
     {
@@ -4054,6 +4117,8 @@ public partial class DetalhamentoCOFINSST : INotifyPropertyChanged
             }
         }
     }
+
+    public bool ShouldSerializeValorCOFINS() => ValorCOFINS.HasValue;
 
     /* TODO ERROR: Skipped EndRegionDirectiveTrivia */
     /* TODO ERROR: Skipped RegionDirectiveTrivia */

@@ -259,10 +259,10 @@ public partial class IdentificacaoNFe : INotifyPropertyChanged
     [XmlElement("dhEmi")]
     public string DataHoraEmissaoXml
     {
-        get => $"{dhEmiField:yyyy-MM-ddTHH:mm:ssK}";
+        get => DfeFormat.DataHoraComFuso(dhEmiField);
         set
         {
-            var parsedValue = DateTime.Parse(value);
+            var parsedValue = DateTime.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
             if (dhEmiField is null || dhEmiField.Equals(parsedValue) != true)
             {
                 dhEmiField = parsedValue;
@@ -409,10 +409,10 @@ public partial class IdentificacaoNFe : INotifyPropertyChanged
     [XmlElement("dhSaiEnt")]
     public string DataHoraSaidaEntradaXml
     {
-        get => $"{dhSaiEntField:yyyy-MM-ddTHH:mm:ssK}";
+        get => DfeFormat.DataHoraComFuso(dhSaiEntField);
         set
         {
-            var parsedValue = DateTime.Parse(value);
+            var parsedValue = DateTime.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
             if (dhSaiEntField is null || dhSaiEntField.Equals(parsedValue) != true)
             {
                 dhSaiEntField = parsedValue;
@@ -720,7 +720,7 @@ public partial class IdentificacaoNFe : INotifyPropertyChanged
         {
             if (DataHoraContingencia.HasValue == true)
             {
-                return string.Format("{0:yyyy-MM-dd}", DataHoraContingencia);
+                return DfeFormat.DataHoraComFuso(DataHoraContingencia);
             }
             else
             {
@@ -733,10 +733,9 @@ public partial class IdentificacaoNFe : INotifyPropertyChanged
             {
                 if (value != null)
                 {
-                    var dt = value.Split("-");
-                    if (dt.Length >= 3)
+                    if (DateTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime lidoCont))
                     {
-                        dhContField = new DateTime(Conversions.ToInteger(dt[0]), Conversions.ToInteger(dt[1]), Conversions.ToInteger(dt[2].Substring(0, 2)));
+                        dhContField = lidoCont;
                     }
                     else
                     {
